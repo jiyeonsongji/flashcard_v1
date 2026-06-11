@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>나만의 플래시카드</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #F2EDE5;
+            --surface: #FDFAF6;
+            --surface2: #EAE3D7;
+            --border: #D6CEBD;
+            --text: #232018;
+            --muted: #7A7268;
+            --accent: #D04E3A;
+            --accent-bg: rgba(208, 78, 58, .09);
+            --know: #469970;
+            --nope: #C44438;
+            --amber: #C88830;
+            --r: 14px;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ─── HEADER ─── */
+        header {
+            width: 100%;
+            max-width: 700px;
+            padding: 26px 24px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        header h1 {
+            font-size: 19px;
+        }
+
+        header h1 span {
+            color: var(--accent);
+        }
+
+        .header-right {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .streak-badge {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--amber);
+            border-radius: 99px;
+            padding: 5px 13px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .icon-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: color .18s, border-color .18s;
+        }
+
+        .icon-btn:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .srs-toggle {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 5px 12px;
+            font-size: 12px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .srs-toggle.on {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-bg);
+        }
+
+        .srs-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--border);
+            transition: background .2s;
+        }
+
+        .srs-toggle.on .srs-dot {
+            background: var(--accent);
+        }
+
+        /* ─── PROGRESS ─── */
+        .progress-wrap {
+            width: 100%;
+            max-width: 700px;
+            padding: 18px 24px 0;
+        }
+
+        .progress-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 7px;
+        }
+
+        .progress-bar-bg {
+            background: var(--surface2);
+            border-radius: 99px;
+            height: 7px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 99px;
+            background: var(--accent);
+            transition: width .4s ease;
+        }
+
+        .score-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        .score-badge {
+            padding: 3px 11px;
+            border-radius: 99px;
+            font-weight: 600;
+        }
+
+        .score-badge.know {
+            background: rgba(70, 153, 112, .1);
+            color: var(--know);
+            border: 1px solid rgba(70, 153, 112, .28);
+        }
+
+        .score-badge.nope {
+            background: rgba(196, 68, 56, .09);
+            color: var(--nope);
+            border: 1px solid rgba(196, 68, 56, .22);
+        }
+
+        /* ─── FILTER ─── */
+        .filter-wrap {
+            width: 100%;
+            max-width: 700px;
+            padding: 14px 24px 0;
+        }
+
+        .filter-toggle-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 13px;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .filter-toggle-btn:hover {
+            color: var(--text);
+        }
+
+        .filter-chips {
+            display: none;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 10px;
+        }
+
+        .filter-chips.open {
+            display: flex;
+        }
+
+        .cat-chip {
+            padding: 5px 14px;
+            border-radius: 99px;
+            font-size: 13px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--muted);
+            cursor: pointer;
+            transition: all .16s;
+        }
+
+        .cat-chip.active {
+            border-color: var(--accent);
+            background: var(--accent-bg);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .cat-chip-all {
+            padding: 5px 14px;
+            border-radius: 99px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid var(--accent);
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+        }
+
+        /* ─── CARD AREA ─── */
+        .card-area {
+            width: 100%;
+            max-width: 700px;
+            padding: 20px 24px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .card-meta {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 9px;
+        }
+
+        .card-category {
+            font-size: 12px;
+            color: var(--muted);
+            letter-spacing: .4px;
+        }
+
+        .srs-due-badge {
+            display: none;
+            font-size: 11px;
+            padding: 2px 9px;
+            border-radius: 99px;
+            background: var(--accent-bg);
+            color: var(--accent);
+            border: 1px solid rgba(208, 78, 58, .2);
+        }
+
+        .srs-due-badge.show {
+            display: inline-block;
+        }
+
+        /* ── 노트북 카드 ── */
+        .notebook-outer {
+            display: flex;
+            width: 100%;
+            max-width: 524px;
+            filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .15));
+        }
+
+        /* 스파이럴 바인딩 */
+        .spiral-col {
+            width: 34px;
+            flex-shrink: 0;
+            background: linear-gradient(to right, #B8B0A0, #CCC4B4);
+            border-radius: var(--r) 0 0 var(--r);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 0;
+            position: relative;
+            z-index: 4;
+        }
+
+        .spiral-ring {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: radial-gradient(circle at 38% 32%, #D8D0C0 0%, #969080 45%, #686058 100%);
+            box-shadow: 1px 2px 4px rgba(0, 0, 0, .32), inset 0 -1px 2px rgba(0, 0, 0, .2);
+            position: relative;
+        }
+
+        .spiral-ring::after {
+            content: '';
+            position: absolute;
+            inset: 5px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 0, 0, .62) 0%, rgba(0, 0, 0, .22) 100%);
+        }
+
+        /* 카드 컨테이너 */
+        .card-container {
+            flex: 1;
+            height: 258px;
+            perspective: 1200px;
+            cursor: pointer;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform .55s ease;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* 노트 용지 스타일 카드 페이스 */
+        .card-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 0 var(--r) var(--r) 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px 22px 20px 58px;
+            text-align: left;
+            /* 줄 + 마진선 + 크림 용지 */
+            background:
+                linear-gradient(to right, transparent 44px, rgba(204, 78, 58, .22) 44px, rgba(204, 78, 58, .22) 46px, transparent 46px),
+                repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(120, 150, 200, .17) 27px, rgba(120, 150, 200, .17) 28px),
+                #F9F5EB;
+        }
+
+        /* 마진 글자 (Q / A) */
+        .nb-marker {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            font-weight: 800;
+            font-style: italic;
+            letter-spacing: -.5px;
+        }
+
+        .card-front .nb-marker {
+            color: var(--accent);
+        }
+
+        .card-back .nb-marker {
+            color: var(--know);
+        }
+
+        .card-front .question {
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.68;
+            color: #28231C;
+        }
+
+        /* 앞면 우하단 살짝 접힌 힌트 */
+        .card-front::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 30px;
+            height: 30px;
+            pointer-events: none;
+            background: linear-gradient(225deg, #EDE7DC 44%, transparent 44%);
+            border-radius: 0 0 calc(var(--r) - 2px) 0;
+        }
+
+        .card-front .hint {
+            font-size: 11px;
+            color: var(--muted);
+            position: absolute;
+            bottom: 11px;
+            right: 36px;
+        }
+
+        /* 뒷면 */
+        .card-back {
+            transform: rotateY(180deg);
+        }
+
+        .card-back .answer {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 9px;
+            line-height: 1.45;
+        }
+
+        .card-back .desc {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.65;
+        }
+
+        /* 페이지 접힘 — 클릭하면 앞면으로 */
+        .flip-corner {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 52px;
+            height: 52px;
+            cursor: pointer;
+            z-index: 2;
+            border-radius: 0 0 calc(var(--r) - 2px) 0;
+            background:
+                linear-gradient(225deg, #E8E0D2 0%, #E8E0D2 41%,
+                    rgba(0, 0, 0, .1) 41%, rgba(0, 0, 0, .1) 46%,
+                    #F9F5EB 46%);
+            transition: width .2s ease, height .2s ease;
+        }
+
+        .flip-corner:hover {
+            width: 72px;
+            height: 72px;
+        }
+
+        .flip-corner::after {
+            content: '↩';
+            position: absolute;
+            bottom: 9px;
+            right: 11px;
+            font-size: 14px;
+            color: var(--muted);
+            opacity: 0;
+            transition: opacity .18s;
+        }
+
+        .flip-corner:hover::after {
+            opacity: 1;
+        }
+
+        /* 하이라이트 모아보기 */
+        .hl-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 14px 16px;
+            margin-bottom: 8px;
+        }
+
+        .hl-card-q {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .hl-card-ans {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .hl-card-desc {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 5px;
+            line-height: 1.5;
+        }
+
+        /* highlights */
+        mark.hl-y {
+            background: rgba(210, 188, 60, .42);
+            color: inherit;
+            border-radius: 2px;
+            padding: 0 1px;
+        }
+
+        mark.hl-p {
+            background: rgba(210, 140, 155, .42);
+            color: inherit;
+            border-radius: 2px;
+            padding: 0 1px;
+        }
+
+        mark.hl-m {
+            background: rgba(80, 178, 120, .38);
+            color: inherit;
+            border-radius: 2px;
+            padding: 0 1px;
+        }
+
+        mark.hl-b {
+            background: rgba(80, 155, 210, .38);
+            color: inherit;
+            border-radius: 2px;
+            padding: 0 1px;
+        }
+
+        /* highlighter toolbar */
+        .hl-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 9px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .22s;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 99px;
+            padding: 6px 14px;
+        }
+
+        .hl-toolbar.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .hl-label {
+            font-size: 11px;
+            color: var(--muted);
+            margin-right: 1px;
+        }
+
+        .hl-btn {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(0, 0, 0, .12);
+            cursor: pointer;
+            transition: transform .14s;
+        }
+
+        .hl-btn:hover {
+            transform: scale(1.25);
+        }
+
+        .hl-btn.hl-y {
+            background: rgba(210, 188, 60, .65);
+        }
+
+        .hl-btn.hl-p {
+            background: rgba(210, 140, 155, .65);
+        }
+
+        .hl-btn.hl-m {
+            background: rgba(80, 178, 120, .6);
+        }
+
+        .hl-btn.hl-b {
+            background: rgba(80, 155, 210, .6);
+        }
+
+        .hl-erase {
+            background: var(--surface2);
+            font-size: 11px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+        }
+
+        /* done */
+        .card-done {
+            width: 100%;
+            max-width: 524px;
+            height: 258px;
+            border-radius: var(--r);
+            background: var(--surface);
+            border: 2px dashed var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            color: var(--muted);
+        }
+
+        .card-done .done-emoji {
+            font-size: 36px;
+        }
+
+        .card-done .done-msg {
+            font-size: 15px;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .card-done .done-sub {
+            font-size: 13px;
+        }
+
+        /* eval */
+        .eval-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 14px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .22s;
+        }
+
+        .eval-row.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .eval-btn {
+            flex: 1;
+            max-width: 165px;
+            padding: 12px 0;
+            border: none;
+            border-radius: var(--r);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform .14s;
+        }
+
+        .eval-btn:active {
+            transform: scale(.94);
+        }
+
+        .eval-btn.know {
+            background: var(--know);
+            color: #fff;
+        }
+
+        .eval-btn.nope {
+            background: var(--nope);
+            color: #fff;
+        }
+
+        /* nav */
+        .nav-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 13px;
+        }
+
+        .nav-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 50%;
+            width: 37px;
+            height: 37px;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background .18s;
+        }
+
+        .nav-btn:hover {
+            background: var(--surface2);
+        }
+
+        .nav-btn:disabled {
+            opacity: .28;
+            cursor: default;
+        }
+
+        .card-count {
+            font-size: 14px;
+            color: var(--muted);
+            min-width: 56px;
+            text-align: center;
+        }
+
+        /* actions */
+        .action-row {
+            width: 100%;
+            max-width: 700px;
+            padding: 16px 24px 0;
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 99px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 13px;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+            transition: border-color .18s, color .18s;
+        }
+
+        .action-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .action-btn.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .action-btn.primary:hover {
+            filter: brightness(1.06);
+            color: #fff;
+        }
+
+        .action-btn.warn {
+            color: var(--nope);
+            border-color: rgba(196, 68, 56, .35);
+        }
+
+        .action-btn.warn:hover {
+            background: rgba(196, 68, 56, .07);
+            border-color: var(--nope);
+            color: var(--nope);
+        }
+
+        /* results */
+        .results-panel {
+            width: 100%;
+            max-width: 700px;
+            padding: 14px 24px 0;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+        }
+
+        .result-card {
+            background: var(--surface);
+            border-radius: var(--r);
+            border: 1px solid var(--border);
+            padding: 14px;
+            text-align: center;
+        }
+
+        .result-card .r-num {
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .result-card .r-lbl {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .result-card.r-know .r-num {
+            color: var(--know);
+        }
+
+        .result-card.r-nope .r-num {
+            color: var(--nope);
+        }
+
+        .result-card.r-acc .r-num {
+            color: var(--accent);
+        }
+
+        /* section */
+        .section {
+            width: 100%;
+            max-width: 700px;
+            padding: 18px 24px 40px;
+        }
+
+        .section h2 {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 11px;
+            letter-spacing: .4px;
+        }
+
+        .card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .card-list-item {
+            background: var(--surface);
+            border-radius: var(--r);
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .item-q {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .item-cat {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .item-srs {
+            font-size: 11px;
+            color: var(--accent);
+            margin-top: 2px;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .item-actions button {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 7px;
+            padding: 3px 9px;
+            font-size: 12px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .item-actions button:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .item-actions .del-btn:hover {
+            border-color: var(--nope);
+            color: var(--nope);
+        }
+
+        /* overlay */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(26, 22, 16, .48);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--surface);
+            border-radius: var(--r) var(--r) 0 0;
+            padding: 26px 26px 40px;
+            width: 100%;
+            max-width: 680px;
+            border: 1px solid var(--border);
+            max-height: 88vh;
+            overflow-y: auto;
+        }
+
+        .modal-hdr {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-hdr h2 {
+            font-size: 16px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 19px;
+            cursor: pointer;
+            color: var(--muted);
+        }
+
+        /* stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+            margin-bottom: 22px;
+        }
+
+        .stat-box {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 13px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-box .s-num {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-box .s-lbl {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .chart-h {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        .bar-chart {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            height: 110px;
+        }
+
+        .bar-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 4px;
+            height: 100%;
+        }
+
+        .bar {
+            width: 80%;
+            border-radius: 4px 4px 0 0;
+            background: var(--accent);
+            min-height: 3px;
+        }
+
+        .bar.empty {
+            background: var(--surface2);
+        }
+
+        .bar-lbl {
+            font-size: 9px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .bar-pct {
+            font-size: 10px;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .cat-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-top: 18px;
+        }
+
+        .cat-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cat-name {
+            font-size: 13px;
+            width: 120px;
+            flex-shrink: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .cat-bar-bg {
+            flex: 1;
+            background: var(--surface2);
+            border-radius: 99px;
+            height: 7px;
+            overflow: hidden;
+        }
+
+        .cat-bar-fill {
+            height: 100%;
+            border-radius: 99px;
+            background: var(--accent);
+            transition: width .4s;
+        }
+
+        .cat-pct {
+            font-size: 12px;
+            color: var(--muted);
+            width: 34px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        /* card modal */
+        .form-group {
+            margin-bottom: 13px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--text);
+            font-size: 14px;
+            padding: 9px 12px;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+
+        .modal-actions button {
+            padding: 9px 20px;
+            border-radius: 9px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .btn-cancel {
+            background: var(--surface2);
+            color: var(--text);
+        }
+
+        .btn-save {
+            background: var(--accent);
+            color: #fff;
+            font-weight: 700;
+        }
+
+        /* csv modal */
+        .csv-ta {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--text);
+            font-size: 12px;
+            font-family: monospace;
+            padding: 10px 12px;
+            resize: vertical;
+            height: 150px;
+        }
+
+        .csv-ta:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .csv-hint {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        code {
+            background: var(--surface2);
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        /* toast */
+        .toast {
+            position: fixed;
+            bottom: 26px;
+            left: 50%;
+            transform: translateX(-50%) translateY(68px);
+            background: var(--text);
+            color: var(--bg);
+            padding: 9px 20px;
+            border-radius: 99px;
+            font-size: 13px;
+            transition: transform .26s, opacity .26s;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 200;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        @media (max-width: 480px) {
+            .card-front .question {
+                font-size: 15px;
+            }
+
+            .card-back .answer {
+                font-size: 18px;
+            }
+
+            .card-container,
+            .card-done {
+                height: 205px;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>🧠 <span>플래시카드</span></h1>
+        <div class="header-right">
+            <div class="streak-badge" id="streakBadge">🔥 0연속</div>
+            <button class="icon-btn" id="statsBtn" title="학습 통계">📊</button>
+            <div class="srs-toggle" id="srsToggle" title="스페이스드 리피티션">
+                <div class="srs-dot"></div><span>간격 복습</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="progress-wrap">
+        <div class="progress-row">
+            <span id="progressText">0 / 0 완료</span>
+            <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <div class="score-row">
+            <span class="score-badge know" id="knowCount">✅ 알아요 0</span>
+            <span class="score-badge nope" id="nopeCount">❌ 몰라요 0</span>
+        </div>
+    </div>
+
+    <div class="filter-wrap">
+        <button class="filter-toggle-btn" id="filterToggleBtn">▾ 카테고리 필터</button>
+        <div class="filter-chips" id="filterChips"></div>
+    </div>
+
+    <div class="card-area">
+        <div class="card-meta">
+            <div class="card-category" id="cardCategory">카테고리</div>
+            <div class="srs-due-badge" id="srsDueBadge">오늘 복습</div>
+        </div>
+        <div class="notebook-outer" id="notebookOuter">
+            <div class="spiral-col">
+                <div class="spiral-ring"></div>
+                <div class="spiral-ring"></div>
+                <div class="spiral-ring"></div>
+                <div class="spiral-ring"></div>
+                <div class="spiral-ring"></div>
+                <div class="spiral-ring"></div>
+                <div class="spiral-ring"></div>
+            </div>
+            <div class="card-container" id="cardContainer">
+                <div class="card" id="card">
+                    <div class="card-face card-front">
+                        <span class="nb-marker">Q.</span>
+                        <p class="question" id="cardQuestion">카드를 추가해보세요!</p>
+                        <span class="hint">클릭하여 정답 확인</span>
+                    </div>
+                    <div class="card-face card-back" id="cardBack">
+                        <span class="nb-marker">A.</span>
+                        <p class="answer" id="cardAnswer">정답</p>
+                        <p class="desc" id="cardDesc">설명</p>
+                        <div class="flip-corner" id="flipCorner" title="문제 다시 보기"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="hl-toolbar" id="hlToolbar">
+            <span class="hl-label">하이라이트</span>
+            <button class="hl-btn hl-y" onclick="applyHL('y')" title="노란색"></button>
+            <button class="hl-btn hl-p" onclick="applyHL('p')" title="분홍색"></button>
+            <button class="hl-btn hl-m" onclick="applyHL('m')" title="민트"></button>
+            <button class="hl-btn hl-b" onclick="applyHL('b')" title="하늘색"></button>
+            <button class="hl-btn hl-erase" onclick="eraseHL()">✕</button>
+        </div>
+        <div class="eval-row" id="evalRow">
+            <button class="eval-btn nope" id="nopeBtn">😵 몰라요</button>
+            <button class="eval-btn know" id="knowBtn">✅ 알아요</button>
+        </div>
+        <div class="nav-row">
+            <button class="nav-btn" id="prevBtn" disabled>◀</button>
+            <span class="card-count" id="cardCount">0 / 0</span>
+            <button class="nav-btn" id="nextBtn" disabled>▶</button>
+        </div>
+    </div>
+
+    <div class="action-row">
+        <button class="action-btn primary" id="addCardBtn">+ 추가</button>
+        <button class="action-btn warn" id="retryWrongBtn" style="display:none">🎯 틀린 것만</button>
+        <button class="action-btn" id="shuffleBtn">🔀 섞기</button>
+        <button class="action-btn" id="resetBtn">↺ 다시</button>
+        <button class="action-btn" id="csvExportBtn">↓ CSV 내보내기</button>
+        <button class="action-btn" id="hlViewBtn">📌 하이라이트</button>
+        <button class="action-btn" id="toggleListBtn">📋 목록</button>
+    </div>
+
+    <div class="results-panel" id="resultsPanel" style="display:none">
+        <div class="results-grid">
+            <div class="result-card r-know">
+                <div class="r-num" id="resKnow">0</div>
+                <div class="r-lbl">알아요</div>
+            </div>
+            <div class="result-card r-nope">
+                <div class="r-num" id="resNope">0</div>
+                <div class="r-lbl">몰라요</div>
+            </div>
+            <div class="result-card r-acc">
+                <div class="r-num" id="resAcc">0%</div>
+                <div class="r-lbl">정답률</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section" id="hlSection" style="display:none">
+        <h2>📌 하이라이트 모음</h2>
+        <div id="hlList"></div>
+    </div>
+
+    <div class="section" id="cardListSection" style="display:none">
+        <h2>카드 목록</h2>
+        <div class="card-list" id="cardList"></div>
+    </div>
+
+    <!-- 통계 모달 -->
+    <div class="overlay" id="statsOverlay">
+        <div class="modal">
+            <div class="modal-hdr">
+                <h2>📊 학습 통계</h2>
+                <button class="modal-close" id="statsClose">✕</button>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="s-num" id="stTotal">0</div>
+                    <div class="s-lbl">총 카드</div>
+                </div>
+                <div class="stat-box">
+                    <div class="s-num" id="stSessions">0</div>
+                    <div class="s-lbl">학습 횟수</div>
+                </div>
+                <div class="stat-box">
+                    <div class="s-num" id="stAcc">—</div>
+                    <div class="s-lbl">전체 정답률</div>
+                </div>
+            </div>
+            <div class="chart-h">최근 7일 정답률</div>
+            <div class="bar-chart" id="weekChart"></div>
+            <div class="cat-chart" id="catChart"></div>
+        </div>
+    </div>
+
+    <!-- 카드 추가/수정 모달 -->
+    <div class="overlay" id="cardOverlay">
+        <div class="modal">
+            <div class="modal-hdr">
+                <h2 id="cardModalTitle">카드 추가</h2>
+                <button class="modal-close" onclick="closeCardModal()">✕</button>
+            </div>
+            <div class="form-group">
+                <label>카테고리</label>
+                <input type="text" id="inputCategory" placeholder="예: SQLD, ADsP, 통계">
+            </div>
+            <div class="form-group">
+                <label>질문</label>
+                <textarea id="inputQuestion" rows="3" placeholder="질문을 입력하세요"></textarea>
+            </div>
+            <div class="form-group">
+                <label>정답</label>
+                <input type="text" id="inputAnswer" placeholder="핵심 답변">
+            </div>
+            <div class="form-group">
+                <label>설명 (선택)</label>
+                <textarea id="inputDesc" rows="2" placeholder="부가 설명"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeCardModal()">취소</button>
+                <button class="btn-save" id="cardModalSave">저장</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        /* ── DEFAULTS ── */
+        const DEFAULTS = [
+            { id: 1, category: 'SQLD / 데이터 모델링', question: '데이터 모델의 3대 요소 중, 데이터베이스에 기록되는 대상이 되는 물리적/논리적 대상을 무엇이라 하는가?', answer: '엔터티 (Entity)', desc: '업무상 관리가 필요한 관심사. 테이블(Table)에 해당하는 개념입니다.' },
+            { id: 2, category: 'SQLD / SQL 기본', question: 'SELECT 실행 순서 중, GROUP BY 다음에 오는 절은?', answer: 'HAVING', desc: 'FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY' },
+            { id: 3, category: 'ADsP / 통계', question: '데이터의 중심 경향을 나타내는 대표값 3가지는?', answer: '평균, 중앙값, 최빈값', desc: '평균은 이상치에 민감, 중앙값은 강건(robust), 최빈값은 범주형 데이터에 유용.' },
+        ];
+
+        /* ── STATE ── */
+        let cards = [], session = {}, srsMode = false;
+        let activeCategories = new Set(), listVisible = false;
+        let history = [], highlights = {}, editingId = null;
+
+        /* ── PERSISTENCE ── */
+        const loadData = () => {
+            cards = JSON.parse(localStorage.getItem('fc_cards2') || 'null') || DEFAULTS.map(c => ({ ...c }));
+            cards.forEach(c => { if (!c.srs) c.srs = { interval: 1, ease: 2.5, nextDue: null }; });
+            history = JSON.parse(localStorage.getItem('fc_history2') || '[]');
+            highlights = JSON.parse(localStorage.getItem('fc_highlights2') || '{}');
+            saveCards();
+        };
+        const saveCards = () => localStorage.setItem('fc_cards2', JSON.stringify(cards));
+        const saveHistory = () => localStorage.setItem('fc_history2', JSON.stringify(history));
+        const saveHighlights = () => localStorage.setItem('fc_highlights2', JSON.stringify(highlights));
+
+        /* ── HELPERS ── */
+        const today = () => new Date().toISOString().split('T')[0];
+        const escHtml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const shuffle = arr => {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; }
+            return a;
+        };
+        const getPool = () => activeCategories.size ? cards.filter(c => activeCategories.has(c.category)) : cards;
+
+        /* ── SRS ORDER ── */
+        const srsOrder = list => {
+            const t = today();
+            const due = list.filter(c => !c.srs.nextDue || c.srs.nextDue <= t);
+            const later = list.filter(c => c.srs.nextDue && c.srs.nextDue > t);
+            return [...shuffle(due), ...shuffle(later)];
+        };
+
+        /* ── SESSION ── */
+        const initSession = (wrongOnly = false) => {
+            let pool = getPool();
+            if (wrongOnly && session.results) {
+                pool = pool.filter(c => session.results[c.id] === 'nope');
+                if (!pool.length) pool = getPool();
+            }
+            const ordered = srsMode ? srsOrder(pool) : shuffle(pool);
+            session = { order: ordered.map(c => c.id), idx: 0, results: {}, streak: 0, bestStreak: 0, flipped: false };
+            document.getElementById('resultsPanel').style.display = 'none';
+            document.getElementById('retryWrongBtn').style.display = 'none';
+            removeDone();
+            document.getElementById('notebookOuter').style.display = '';
+            renderCard();
+            updateProgress();
+            renderFilterChips();
+        };
+
+        /* ── RENDER CARD ── */
+        const renderCard = () => {
+            document.getElementById('card').classList.remove('flipped');
+            session.flipped = false;
+            document.getElementById('evalRow').classList.remove('visible');
+            document.getElementById('hlToolbar').classList.remove('visible');
+
+            if (!session.order.length || session.idx >= session.order.length) { showDone(); return; }
+
+            const id = session.order[session.idx];
+            const c = cards.find(x => x.id === id);
+            if (!c) { session.idx++; renderCard(); return; }
+
+            document.getElementById('cardCategory').textContent = c.category || '카드';
+            document.getElementById('cardQuestion').textContent = c.question;
+
+            const hl = highlights[id];
+            if (hl) {
+                document.getElementById('cardAnswer').innerHTML = hl.answer || '';
+                document.getElementById('cardDesc').innerHTML = hl.desc || '';
+            } else {
+                document.getElementById('cardAnswer').textContent = c.answer;
+                document.getElementById('cardDesc').textContent = c.desc || '';
+            }
+
+            /* SRS badge */
+            const badge = document.getElementById('srsDueBadge');
+            if (srsMode && c.srs.nextDue) {
+                const diff = Math.ceil((new Date(c.srs.nextDue) - new Date(today())) / 86400000);
+                badge.textContent = diff <= 0 ? '오늘 복습' : `${diff}일 후 복습`;
+                badge.classList.add('show');
+            } else { badge.classList.remove('show'); }
+
+            document.getElementById('cardCount').textContent = `${session.idx + 1} / ${session.order.length}`;
+            document.getElementById('prevBtn').disabled = session.idx === 0;
+            document.getElementById('nextBtn').disabled = session.idx >= session.order.length - 1;
+        };
+
+        /* ── DONE ── */
+        const removeDone = () => { const d = document.querySelector('.card-done'); if (d) d.remove(); };
+
+        const showDone = () => {
+            document.getElementById('notebookOuter').style.display = 'none';
+            document.getElementById('evalRow').classList.remove('visible');
+            document.getElementById('hlToolbar').classList.remove('visible');
+            document.getElementById('cardCategory').textContent = '완료!';
+            document.getElementById('cardCount').textContent = `${session.order.length} / ${session.order.length}`;
+            document.getElementById('prevBtn').disabled = document.getElementById('nextBtn').disabled = true;
+            document.getElementById('srsDueBadge').classList.remove('show');
+
+            const know = Object.values(session.results).filter(r => r === 'know').length;
+            const nope = Object.values(session.results).filter(r => r === 'nope').length;
+            const total = session.order.length;
+            const acc = total ? Math.round(know / total * 100) : 0;
+
+            removeDone();
+            const done = document.createElement('div');
+            done.className = 'card-done';
+            done.innerHTML = `<div class="done-emoji">${acc >= 80 ? '🎉' : acc >= 50 ? '💪' : '📚'}</div>
+    <div class="done-msg">모든 카드 완료!</div>
+    <div class="done-sub">정답률 ${acc}% · 최고 ${session.bestStreak}연속</div>`;
+            document.querySelector('.card-area').insertBefore(done, document.getElementById('evalRow'));
+
+            ['resultsPanel'].forEach(id => document.getElementById(id).style.display = '');
+            document.getElementById('resKnow').textContent = know;
+            document.getElementById('resNope').textContent = nope;
+            document.getElementById('resAcc').textContent = acc + '%';
+            if (nope > 0) document.getElementById('retryWrongBtn').style.display = '';
+
+            /* save history */
+            const todayStr = today();
+            const byCategory = {};
+            session.order.forEach(id => {
+                const c = cards.find(x => x.id === id); if (!c) return;
+                const cat = c.category || '기타';
+                if (!byCategory[cat]) byCategory[cat] = { know: 0, nope: 0 };
+                const r = session.results[id];
+                if (r) byCategory[cat][r]++;
+            });
+            const ex = history.find(h => h.date === todayStr);
+            if (ex) {
+                ex.know += know; ex.nope += nope;
+                Object.keys(byCategory).forEach(cat => {
+                    if (!ex.byCategory[cat]) ex.byCategory[cat] = { know: 0, nope: 0 };
+                    ex.byCategory[cat].know += byCategory[cat].know;
+                    ex.byCategory[cat].nope += byCategory[cat].nope;
+                });
+            } else {
+                history.push({ date: todayStr, know, nope, byCategory });
+            }
+            history = history.slice(-30);
+            saveHistory();
+        };
+
+        /* ── PROGRESS ── */
+        const updateProgress = () => {
+            const total = session.order?.length || 0;
+            const done = Object.keys(session.results || {}).length;
+            const know = Object.values(session.results || {}).filter(r => r === 'know').length;
+            const pct = total ? Math.round(done / total * 100) : 0;
+            document.getElementById('progressText').textContent = `${done} / ${total} 완료`;
+            document.getElementById('progressPct').textContent = pct + '%';
+            document.getElementById('progressFill').style.width = pct + '%';
+            document.getElementById('knowCount').textContent = `✅ 알아요 ${know}`;
+            document.getElementById('nopeCount').textContent = `❌ 몰라요 ${done - know}`;
+            document.getElementById('streakBadge').textContent = `🔥 ${session.streak || 0}연속`;
+        };
+
+        /* ── FLIP ── */
+        const flipBack = () => {
+            document.getElementById('card').classList.remove('flipped');
+            session.flipped = false;
+            document.getElementById('evalRow').classList.remove('visible');
+            document.getElementById('hlToolbar').classList.remove('visible');
+        };
+        document.getElementById('card').addEventListener('click', () => {
+            if (!session.order || session.idx >= session.order.length) return;
+            if (session.flipped) return; /* 뒤집힌 상태에서 카드 본체 클릭 방지 — 형광펜 선택용 */
+            document.getElementById('card').classList.add('flipped');
+            session.flipped = true;
+            document.getElementById('evalRow').classList.add('visible');
+            document.getElementById('hlToolbar').classList.add('visible');
+        });
+        /* 접힌 모서리 클릭 → 문제 다시 보기 */
+        document.getElementById('flipCorner').addEventListener('click', e => {
+            e.stopPropagation();
+            flipBack();
+        });
+
+        /* ── EVALUATE ── */
+        const evaluate = result => {
+            if (!session.order || session.idx >= session.order.length) return;
+            const id = session.order[session.idx];
+            session.results[id] = result;
+
+            if (srsMode) {
+                const c = cards.find(x => x.id === id);
+                if (c) {
+                    if (result === 'know') {
+                        c.srs.ease = Math.min(3.0, c.srs.ease + 0.05);
+                        c.srs.interval = Math.max(1, Math.round(c.srs.interval * c.srs.ease));
+                    } else {
+                        c.srs.ease = Math.max(1.3, c.srs.ease - 0.15);
+                        c.srs.interval = 1;
+                    }
+                    const d = new Date(); d.setDate(d.getDate() + c.srs.interval);
+                    c.srs.nextDue = d.toISOString().split('T')[0];
+                    c.srs.lastReview = today();
+                    saveCards();
+                }
+            }
+
+            if (result === 'know') {
+                session.streak++;
+                session.bestStreak = Math.max(session.bestStreak, session.streak);
+                if (session.streak >= 3 && session.streak % 3 === 0) showToast(`🔥 ${session.streak}연속 정답!`);
+            } else { session.streak = 0; }
+
+            updateProgress();
+            session.idx++;
+            setTimeout(renderCard, 180);
+        };
+
+        document.getElementById('knowBtn').addEventListener('click', () => evaluate('know'));
+        document.getElementById('nopeBtn').addEventListener('click', () => evaluate('nope'));
+
+        /* ── NAV ── */
+        document.getElementById('prevBtn').addEventListener('click', () => { if (session.idx > 0) { session.idx--; renderCard(); } });
+        document.getElementById('nextBtn').addEventListener('click', () => { if (session.idx < session.order.length - 1) { session.idx++; renderCard(); } });
+
+        /* ── FILTER ── */
+        document.getElementById('filterToggleBtn').addEventListener('click', () => {
+            const fc = document.getElementById('filterChips');
+            fc.classList.toggle('open');
+            document.getElementById('filterToggleBtn').textContent = fc.classList.contains('open') ? '▴ 카테고리 필터' : '▾ 카테고리 필터';
+        });
+
+        const renderFilterChips = () => {
+            const cats = [...new Set(cards.map(c => c.category).filter(Boolean))];
+            const fc = document.getElementById('filterChips');
+            fc.innerHTML = '';
+            const allBtn = document.createElement('button');
+            allBtn.className = 'cat-chip-all';
+            allBtn.textContent = '전체';
+            allBtn.addEventListener('click', () => { activeCategories.clear(); initSession(); });
+            fc.appendChild(allBtn);
+            cats.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'cat-chip' + (activeCategories.has(cat) ? ' active' : '');
+                btn.textContent = cat;
+                btn.addEventListener('click', () => {
+                    activeCategories.has(cat) ? activeCategories.delete(cat) : activeCategories.add(cat);
+                    initSession();
+                });
+                fc.appendChild(btn);
+            });
+        };
+
+        /* ── SRS ── */
+        document.getElementById('srsToggle').addEventListener('click', () => {
+            srsMode = !srsMode;
+            document.getElementById('srsToggle').classList.toggle('on', srsMode);
+            showToast(srsMode ? '🧠 간격 복습 켜짐 — 틀린 카드일수록 더 자주 나와요' : '간격 복습 꺼짐');
+            initSession();
+        });
+
+        /* ── ACTIONS ── */
+        document.getElementById('addCardBtn').addEventListener('click', () => openCardModal());
+        document.getElementById('shuffleBtn').addEventListener('click', () => { initSession(); showToast('🔀 카드를 섞었어요!'); });
+        document.getElementById('resetBtn').addEventListener('click', () => { removeDone(); document.getElementById('notebookOuter').style.display = ''; initSession(); showToast('↺ 다시 시작!'); });
+        document.getElementById('retryWrongBtn').addEventListener('click', () => { removeDone(); document.getElementById('notebookOuter').style.display = ''; initSession(true); showToast('🎯 틀린 카드만 다시!'); });
+
+        document.getElementById('toggleListBtn').addEventListener('click', () => {
+            listVisible = !listVisible;
+            document.getElementById('cardListSection').style.display = listVisible ? '' : 'none';
+            document.getElementById('toggleListBtn').textContent = listVisible ? '📋 목록 숨기기' : '📋 목록';
+            if (listVisible) renderList();
+        });
+
+        /* ── CARD LIST ── */
+        const renderList = () => {
+            const container = document.getElementById('cardList');
+            container.innerHTML = '';
+            if (!cards.length) { container.innerHTML = '<div style="font-size:14px;color:var(--muted)">카드가 없어요.</div>'; return; }
+            cards.forEach(c => {
+                const item = document.createElement('div');
+                item.className = 'card-list-item';
+                const diff = c.srs.nextDue ? Math.ceil((new Date(c.srs.nextDue) - new Date(today())) / 86400000) : null;
+                const srsInfo = srsMode && diff !== null ? `<div class="item-srs">${diff <= 0 ? '오늘 복습 예정' : `${diff}일 후 복습`}</div>` : '';
+                item.innerHTML = `<div><div class="item-q">${escHtml(c.question)}</div><div class="item-cat">${escHtml(c.category || '기타')}</div>${srsInfo}</div>
+      <div class="item-actions"><button class="edit-btn" data-id="${c.id}">수정</button><button class="del-btn" data-id="${c.id}">삭제</button></div>`;
+                item.querySelector('.edit-btn').addEventListener('click', () => openCardModal(c.id));
+                item.querySelector('.del-btn').addEventListener('click', () => deleteCard(c.id));
+                container.appendChild(item);
+            });
+        };
+
+        const deleteCard = id => {
+            if (!confirm('이 카드를 삭제할까요?')) return;
+            cards = cards.filter(c => c.id !== id);
+            delete highlights[id];
+            saveCards(); saveHighlights();
+            showToast('🗑 삭제했어요.');
+            initSession();
+            if (listVisible) renderList();
+        };
+
+        /* ── CARD MODAL ── */
+        const openCardModal = (id = null) => {
+            editingId = id;
+            document.getElementById('cardModalTitle').textContent = id ? '카드 수정' : '카드 추가';
+            if (id) {
+                const c = cards.find(x => x.id === id);
+                document.getElementById('inputCategory').value = c.category;
+                document.getElementById('inputQuestion').value = c.question;
+                document.getElementById('inputAnswer').value = c.answer;
+                document.getElementById('inputDesc').value = c.desc || '';
+            } else {
+                ['inputCategory', 'inputQuestion', 'inputAnswer', 'inputDesc'].forEach(id => document.getElementById(id).value = '');
+            }
+            document.getElementById('cardOverlay').classList.add('open');
+            setTimeout(() => document.getElementById('inputCategory').focus(), 60);
+        };
+        const closeCardModal = () => { document.getElementById('cardOverlay').classList.remove('open'); editingId = null; };
+        document.getElementById('cardOverlay').addEventListener('click', e => { if (e.target === document.getElementById('cardOverlay')) closeCardModal(); });
+
+        document.getElementById('cardModalSave').addEventListener('click', () => {
+            const cat = document.getElementById('inputCategory').value.trim();
+            const q = document.getElementById('inputQuestion').value.trim();
+            const ans = document.getElementById('inputAnswer').value.trim();
+            const desc = document.getElementById('inputDesc').value.trim();
+            if (!q || !ans) { showToast('⚠️ 질문과 정답은 필수예요!'); return; }
+            if (editingId) {
+                const c = cards.find(x => x.id === editingId);
+                c.category = cat || '기타'; c.question = q; c.answer = ans; c.desc = desc;
+                delete highlights[editingId]; saveHighlights();
+                showToast('✏️ 수정했어요!');
+            } else {
+                cards.push({ id: Date.now(), category: cat || '기타', question: q, answer: ans, desc, srs: { interval: 1, ease: 2.5, nextDue: null } });
+                showToast('✅ 카드 추가!');
+            }
+            saveCards(); closeCardModal(); initSession();
+            if (listVisible) renderList();
+        });
+
+        /* ── CSV ── */
+        document.getElementById('csvExportBtn').addEventListener('click', () => {
+            const esc = s => `"${(s || '').replace(/"/g, '""')}"`;
+            const rows = ['category,question,answer,desc', ...cards.map(c => [esc(c.category), esc(c.question), esc(c.answer), esc(c.desc || '')].join(','))];
+            const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `플래시카드_${today()}.csv` });
+            a.click(); URL.revokeObjectURL(a.href);
+            showToast('📥 CSV로 저장했어요!');
+        });
+
+
+        /* ── STATS ── */
+        document.getElementById('statsBtn').addEventListener('click', () => { renderStats(); document.getElementById('statsOverlay').classList.add('open'); });
+        document.getElementById('statsClose').addEventListener('click', () => document.getElementById('statsOverlay').classList.remove('open'));
+        document.getElementById('statsOverlay').addEventListener('click', e => { if (e.target === document.getElementById('statsOverlay')) document.getElementById('statsOverlay').classList.remove('open'); });
+
+        const renderStats = () => {
+            const totalK = history.reduce((s, h) => s + h.know, 0);
+            const totalN = history.reduce((s, h) => s + h.nope, 0);
+            const total = totalK + totalN;
+            document.getElementById('stTotal').textContent = cards.length;
+            document.getElementById('stSessions').textContent = history.length;
+            document.getElementById('stAcc').textContent = total ? Math.round(totalK / total * 100) + '%' : '—';
+
+            /* weekly bar chart */
+            const wc = document.getElementById('weekChart'); wc.innerHTML = '';
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(); d.setDate(d.getDate() - i);
+                const ds = d.toISOString().split('T')[0];
+                const h = history.find(x => x.date === ds) || { know: 0, nope: 0 };
+                const t = h.know + h.nope;
+                const pct = t ? Math.round(h.know / t * 100) : 0;
+                const hPx = Math.round(pct / 100 * 80);
+                const mm_dd = ds.slice(5).replace('-', '/');
+                const col = document.createElement('div');
+                col.className = 'bar-col';
+                col.innerHTML = `<div class="bar-pct">${t ? pct + '%' : ''}</div>
+      <div class="bar${t ? '' : ' empty'}" style="height:${t ? hPx : 6}px"></div>
+      <div class="bar-lbl">${mm_dd}</div>`;
+                wc.appendChild(col);
+            }
+
+            /* category chart */
+            const cc = document.getElementById('catChart'); cc.innerHTML = '';
+            const catStats = {};
+            history.forEach(h => {
+                Object.entries(h.byCategory || {}).forEach(([cat, v]) => {
+                    if (!catStats[cat]) catStats[cat] = { know: 0, nope: 0 };
+                    catStats[cat].know += v.know; catStats[cat].nope += v.nope;
+                });
+            });
+            const entries = Object.entries(catStats);
+            if (!entries.length) {
+                cc.innerHTML = '<div style="font-size:13px;color:var(--muted);margin-top:4px">아직 학습 기록이 없어요!</div>';
+            } else {
+                const h3 = document.createElement('div');
+                h3.className = 'chart-h'; h3.style.marginTop = '18px'; h3.textContent = '카테고리별 정답률';
+                cc.appendChild(h3);
+                entries.sort((a, b) => {
+                    const pa = a[1].know + a[1].nope ? a[1].know / (a[1].know + a[1].nope) : 0;
+                    const pb = b[1].know + b[1].nope ? b[1].know / (b[1].know + b[1].nope) : 0;
+                    return pb - pa;
+                }).forEach(([cat, v]) => {
+                    const t = v.know + v.nope; const pct = t ? Math.round(v.know / t * 100) : 0;
+                    const row = document.createElement('div');
+                    row.className = 'cat-row';
+                    row.innerHTML = `<div class="cat-name" title="${escHtml(cat)}">${escHtml(cat)}</div>
+        <div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${pct}%"></div></div>
+        <div class="cat-pct">${pct}%</div>`;
+                    cc.appendChild(row);
+                });
+            }
+        };
+
+        /* ── HIGHLIGHTER ── */
+        const currentId = () => session.order ? session.order[session.idx] : null;
+
+        const applyHL = color => {
+            const sel = window.getSelection();
+            if (!sel || sel.isCollapsed) { showToast('텍스트를 선택 후 클릭하세요'); return; }
+            const range = sel.getRangeAt(0);
+            const back = document.getElementById('cardBack');
+            if (!back.contains(range.commonAncestorContainer)) { showToast('카드 정답 영역에서 선택해주세요'); sel.removeAllRanges(); return; }
+            try {
+                const frag = range.extractContents();
+                const mark = document.createElement('mark');
+                mark.className = 'hl-' + color;
+                mark.appendChild(frag);
+                range.insertNode(mark);
+                sel.removeAllRanges();
+                const id = currentId(); if (!id) return;
+                highlights[id] = { answer: document.getElementById('cardAnswer').innerHTML, desc: document.getElementById('cardDesc').innerHTML };
+                saveHighlights();
+            } catch (e) { showToast('선택 범위를 다시 해보세요'); }
+        };
+
+        const eraseHL = () => {
+            const id = currentId(); if (!id) return;
+            delete highlights[id]; saveHighlights();
+            const c = cards.find(x => x.id === id);
+            if (c) { document.getElementById('cardAnswer').textContent = c.answer; document.getElementById('cardDesc').textContent = c.desc || ''; }
+            showToast('하이라이트를 지웠어요');
+        };
+
+        /* ── KEYBOARD ── */
+        document.addEventListener('keydown', e => {
+            const anyOpen = ['cardOverlay', 'statsOverlay'].some(id => document.getElementById(id).classList.contains('open'));
+            if (anyOpen) return;
+            if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); session.flipped ? flipBack() : document.getElementById('card').click(); }
+            else if ((e.key === 'ArrowRight' || e.key === 'k') && session.flipped) document.getElementById('knowBtn').click();
+            else if ((e.key === 'ArrowLeft' || e.key === 'x') && session.flipped) document.getElementById('nopeBtn').click();
+            else if (e.key === 'ArrowUp') document.getElementById('prevBtn').click();
+            else if (e.key === 'ArrowDown') document.getElementById('nextBtn').click();
+        });
+
+        /* ── HIGHLIGHT VIEW ── */
+        let hlViewVisible = false;
+        document.getElementById('hlViewBtn').addEventListener('click', () => {
+            hlViewVisible = !hlViewVisible;
+            document.getElementById('hlSection').style.display = hlViewVisible ? '' : 'none';
+            document.getElementById('hlViewBtn').textContent = hlViewVisible ? '📌 하이라이트 숨기기' : '📌 하이라이트';
+            if (hlViewVisible) renderHlList();
+        });
+
+        const renderHlList = () => {
+            const container = document.getElementById('hlList');
+            container.innerHTML = '';
+            const entries = Object.entries(highlights).filter(([id, hl]) => {
+                if (!hl) return false;
+                const tmp = document.createElement('div');
+                tmp.innerHTML = (hl.answer || '') + (hl.desc || '');
+                return !!tmp.querySelector('mark');
+            });
+            if (!entries.length) {
+                container.innerHTML = '<div style="font-size:14px;color:var(--muted)">아직 하이라이트가 없어요. 카드 뒤집은 후 텍스트를 선택해 색칠해보세요!</div>';
+                return;
+            }
+            entries.forEach(([id, hl]) => {
+                const c = cards.find(x => x.id == id); if (!c) return;
+                const item = document.createElement('div');
+                item.className = 'hl-card';
+                item.innerHTML = `<div class="hl-card-q">${escHtml(c.category)} · ${escHtml(c.question)}</div>
+      <div class="hl-card-ans">${hl.answer || escHtml(c.answer)}</div>
+      ${(hl.desc || c.desc) ? `<div class="hl-card-desc">${hl.desc || escHtml(c.desc)}</div>` : ''}`;
+                container.appendChild(item);
+            });
+        };
+
+        /* ── TOAST ── */
+        let toastTimer;
+        const showToast = msg => {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.remove('show'), 2300);
+        };
+
+        /* ── BOOT ── */
+        loadData();
+        initSession();
+    </script>
+</body>
+
+</html>
